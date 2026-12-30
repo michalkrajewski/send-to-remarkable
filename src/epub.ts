@@ -73,6 +73,8 @@ export function buildEpub(input: EpubInput): Uint8Array {
     )
     .join("\n");
 
+  const noteProps = /<svg[\s>]/.test(input.bodyXhtml) ? ' properties="svg"' : "";
+
   const opf = `<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id" xml:lang="${lang}">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -86,7 +88,7 @@ export function buildEpub(input: EpubInput): Uint8Array {
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
     <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
     <item id="css" href="style.css" media-type="text/css"/>
-    <item id="note" href="note.xhtml" media-type="application/xhtml+xml"/>
+    <item id="note" href="note.xhtml" media-type="application/xhtml+xml"${noteProps}/>
 ${imageItems}
   </manifest>
   <spine toc="ncx">

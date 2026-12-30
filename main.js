@@ -918,6 +918,7 @@ function buildEpub(input) {
   const imageItems = input.images.map(
     (img, i) => `    <item id="img${i}" href="${escapeXml(img.path)}" media-type="${img.mime}"/>`
   ).join("\n");
+  const noteProps = /<svg[\s>]/.test(input.bodyXhtml) ? ' properties="svg"' : "";
   const opf = `<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id" xml:lang="${lang}">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -931,7 +932,7 @@ function buildEpub(input) {
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
     <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
     <item id="css" href="style.css" media-type="text/css"/>
-    <item id="note" href="note.xhtml" media-type="application/xhtml+xml"/>
+    <item id="note" href="note.xhtml" media-type="application/xhtml+xml"${noteProps}/>
 ${imageItems}
   </manifest>
   <spine toc="ncx">
@@ -1070,7 +1071,14 @@ function cleanDom(root) {
   });
   const all = [root, ...Array.from(root.querySelectorAll("*"))];
   for (const el of all) {
-    if (el.closest("svg")) continue;
+    if (el.closest("svg")) {
+      for (const attr of Array.from(el.attributes)) {
+        if (/^on/i.test(attr.name) || /^\s*javascript:/i.test(attr.value)) {
+          el.removeAttribute(attr.name);
+        }
+      }
+      continue;
+    }
     for (const attr of Array.from(el.attributes)) {
       const name = attr.name.toLowerCase();
       const keep = KEEP_ANYWHERE.has(name) || (KEEP_ON[el.localName] ?? []).includes(name);

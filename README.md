@@ -25,7 +25,9 @@ Limits: LaTeX math and diagrams from plugins (Mermaid, Dataview charts) depend o
 ## Notes
 
 - This uses reMarkable's unofficial cloud API (the one their "Read on reMarkable" browser extension uses). If reMarkable changes it, the endpoints live in `src/cloud.ts`.
-- The access token is stored in `data.json` in the plugin folder. If your vault is synced or in git, that file goes with it.
+- The access token is stored unencrypted in `data.json` in the plugin folder, and it gives access to your reMarkable cloud library. Never commit or share that file. If it leaks, remove the device in your reMarkable account to revoke it.
+- The plugin talks only to reMarkable's servers, plus any web images your note links to. It only uploads new documents: it never reads, changes or deletes what is on the tablet.
+- Unofficial: not affiliated with or endorsed by reMarkable AS.
 
 ## Develop
 

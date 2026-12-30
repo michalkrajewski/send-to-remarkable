@@ -116,7 +116,15 @@ export function cleanDom(root: HTMLElement): void {
 
   const all = [root, ...Array.from(root.querySelectorAll("*"))];
   for (const el of all) {
-    if (el.closest("svg")) continue; // SVG needs its own attributes
+    if (el.closest("svg")) {
+      // SVG needs its own attributes, but never event handlers or script links.
+      for (const attr of Array.from(el.attributes)) {
+        if (/^on/i.test(attr.name) || /^\s*javascript:/i.test(attr.value)) {
+          el.removeAttribute(attr.name);
+        }
+      }
+      continue;
+    }
     for (const attr of Array.from(el.attributes)) {
       const name = attr.name.toLowerCase();
       const keep = KEEP_ANYWHERE.has(name) || (KEEP_ON[el.localName] ?? []).includes(name);

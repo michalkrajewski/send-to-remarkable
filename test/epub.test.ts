@@ -14,6 +14,7 @@ const html = `<div class="markdown-rendered" style="position:fixed" data-x="1">
 <table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>
 <p><span class="internal-embed image-embed is-loaded" src="pic.png" alt="pic"><img src="app://local/pic.png" width="300" @weird="1"></span></p>
 <p><img src="https://example.com/missing.png" alt="gone"></p>
+<p><svg viewBox="0 0 9 9" onload="evil()"><script>evil()</script><rect width="9" height="9" onclick="evil()"/></svg></p>
 <hr><script>alert(1)</script>
 </div>`;
 
@@ -38,7 +39,8 @@ assert(xhtml.includes("[image: gone]"), "unloadable image replaced by alt text")
 assert(!xhtml.includes("frontmatter") && !xhtml.includes("Copy") && !xhtml.includes("alert"), "chrome removed");
 assert(!xhtml.includes('href="Other"') && xhtml.includes("wikilink"), "internal link flattened to text");
 assert(xhtml.includes('href="https://example.com/?a=1&amp;b=2"'), "external link kept and escaped");
-assert(!/style=|data-|target=|@weird|width=/.test(xhtml), "non-portable attributes stripped");
+assert(!xhtml.includes("evil") && xhtml.includes("viewBox"), "SVG kept, its scripts and handlers stripped");
+assert(!/style=|data-|target=|@weird|width="300"/.test(xhtml), "non-portable attributes stripped");
 assert(!xhtml.includes("\u000c"), "control characters stripped");
 
 const epub = buildEpub({
