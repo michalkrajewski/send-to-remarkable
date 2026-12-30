@@ -1,0 +1,9 @@
+{
+  "id": "send-to-remarkable",
+  "name": "Send to reMarkable",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.7",
+  "description": "Send the current note to your reMarkable tablet as a reflowable EPUB, via the reMarkable cloud.",
+  "author": "Michał",
+  "isDesktopOnly": false
+}
